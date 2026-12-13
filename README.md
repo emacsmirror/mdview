@@ -263,9 +263,9 @@ Code blocks:
   4), `mdview-code-tab-width` (default 4), `mdview-code-highlight-max-chars`
   (default 100000: larger blocks are shown plain).
 - Fontification results are memoized; `M-x mdview-code-clear-cache` forgets
-  them (e.g. after changing a major mode's faces), and `mdview-code-debug`
-  (default `nil`) reports modes that fail instead of silently showing
-  plain text.
+  them (e.g. after changing a major mode's faces).  A block whose mode
+  fails is shown as plain text and the failure is reported once per mode;
+  `mdview-code-debug` (default `nil`) reports every failure.
 
 Parser:
 

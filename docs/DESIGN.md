@@ -646,7 +646,8 @@ can use `text-property-search-forward` and the text stays copyable.
    mode signals or alters the text): insert code, fontify, copy out.
    Results are memoized in a bounded cache keyed by mode, code and the
    theme options (`mdview-code-clear-cache` empties it).  Any failure
-   yields plain text silently (`mdview-code-debug` reports it).  Skip
+   yields plain text and is reported in the echo area once per mode
+   (`mdview-code-debug` reports every failure).  Skip
    highlighting entirely above `mdview-code-highlight-max-chars`
    (default 100 000).
 3. When `mdview-code-material-theme` is t (default), replace faces: walk
@@ -1266,7 +1267,7 @@ frame the same happens when the font does not draw the glyph exactly
 (mdview-code-fontify CODE LANG)            ; → propertized string, no trailing newline, no background yet
 (mdview-code-indent-guides LINE)           ; → LINE with guide glyphs substituted in leading whitespace
 (mdview-code-clear-cache)                  ; forget memoized fontifications (command)
-;; option mdview-code-debug: report fontification failures instead of silently falling back
+;; variable mdview-code-debug: report every fontification failure, not just the first per mode
 
 ;; mdview-image.el
 (mdview-image-displayable-p URL &optional BASE-DIR)   ; nil in batch / text mode

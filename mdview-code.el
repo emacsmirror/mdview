@@ -329,9 +329,17 @@ Tree-sitter modes use the same font-lock faces as classic modes."
   :group 'mdview)
 
 (defvar mdview-code-debug nil
-  "Non-nil reports highlighting failures in the echo area.
-By default a block whose major mode signals an error is silently shown
-as plain text, because a document must never produce echo-area noise.")
+  "Non-nil reports every highlighting failure in the echo area.
+A block whose major mode signals an error is shown as plain text.  By
+default the failure is reported once per mode (see
+`mdview-code--report-failure'), so that a document with many blocks in
+a broken language does not flood the echo area; non-nil reports each
+failing block.")
+
+(defvar mdview-code--reported (make-hash-table :test #'equal)
+  "Modes, or language names, whose highlighting failure was reported.
+`mdview-code-clear-cache' empties it, so that a failure that persists
+after a fix is reported again.")
 
 ;;;; Language resolution
 
@@ -370,7 +378,7 @@ Checks quietly: never warns, prompts or installs anything."
        (treesit-available-p)
        (require 'treesit nil t)
        (fboundp 'treesit-ready-p)
-       (ignore-errors (treesit-ready-p language t))))
+       (treesit-ready-p language t)))
 
 (defun mdview-code--mode-available-p (mode)
   "Return non-nil when the major mode MODE can be called for highlighting.
@@ -394,7 +402,7 @@ an autoloaded mode is only set once its library is loaded."
         (cond ((and definition (symbolp definition))
                (setq mode definition))
               ((autoloadp definition)
-               (ignore-errors (autoload-do-load definition mode)))))
+               (autoload-do-load definition mode))))
       (if (memq mode mdview-code--text-modes)
           (setq found t)
         (setq mode (get mode 'derived-mode-parent))))
@@ -408,7 +416,7 @@ minor mode and to be, or derive from, one of `mdview-code--text-modes'
 a document from calling arbitrary commands such as `describe-mode' or
 `server-mode', or modes such as `tar-mode' that choke on plain text."
   (and (mdview-code--mode-available-p mode)
-       (ignore-errors (autoload-do-load (symbol-function mode) mode) t)
+       (progn (autoload-do-load (symbol-function mode) mode) t)
        (not (memq mode minor-mode-list))
        (mdview-code--text-mode-p mode)))
 
@@ -551,6 +559,7 @@ when the memoized code exceeds `mdview-code--cache-max-chars'.")
   "Forget memoized fontifications and kill the fontification scratch buffers."
   (interactive)
   (clrhash mdview-code--cache)
+  (clrhash mdview-code--reported)
   (setq mdview-code--cache-chars 0)
   (dolist (buffer (buffer-list))
     (when (string-prefix-p mdview-code--scratch-prefix (buffer-name buffer))
@@ -630,19 +639,31 @@ the renderer paints the whole block with `mdview-code-block'.  When
 replaced by the `mdview-code-*' faces (see `mdview-code-face-alist');
 otherwise they are kept.  Plain text is returned when LANG resolves to no
 mode (see `mdview-code-resolve-mode'), when CODE is longer than
-`mdview-code-highlight-max-chars' or when highlighting fails for any
-reason; failures are silent unless `mdview-code-debug' is non-nil.
+`mdview-code-highlight-max-chars' or when highlighting fails; a failure
+is reported in the echo area (see `mdview-code--report-failure').
 Results are memoized (see `mdview-code-clear-cache')."
-  (let ((code (if (stringp code) code "")))
+  (let ((code (if (stringp code) code ""))
+        (mode nil))
     (or (and (<= (length code) mdview-code-highlight-max-chars)
              (condition-case err
-                 (let ((mode (mdview-code-resolve-mode lang)))
+                 (progn
+                   (setq mode (mdview-code-resolve-mode lang))
                    (and mode (mdview-code--fontify-cached code mode)))
                ((debug error)
-                (when mdview-code-debug
-                  (message "mdview-code: highlighting failed: %S" err))
+                (mdview-code--report-failure (or mode lang) err)
                 nil)))
         (substring-no-properties code))))
+
+(defun mdview-code--report-failure (key err)
+  "Report in the echo area that highlighting with KEY signalled ERR.
+KEY is the major mode, or the language name when no mode was resolved.
+Each KEY is reported once, until `mdview-code-clear-cache'; every
+failure is reported when `mdview-code-debug' is non-nil."
+  (when (or mdview-code-debug
+            (not (gethash key mdview-code--reported)))
+    (puthash key t mdview-code--reported)
+    (message "mdview-code: highlighting with %s failed, shown as plain text: %s"
+             key (error-message-string err))))
 
 ;;;; Indent guides
 

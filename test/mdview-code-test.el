@@ -486,10 +486,12 @@ name any mode explicitly."
       (should (eq (mdview-code-test-face-at result "# ç") 'mdview-code-comment)))))
 
 (ert-deftest mdview-code-fontify-broken-mode-is-plain ()
-  "A mode that signals during setup yields plain text, silently by default.
-With `mdview-code-debug' the failure is reported; the broken mode's
-scratch buffer is discarded either way."
+  "A mode that signals during setup yields plain text and is reported.
+The failure is reported once per mode, again after
+`mdview-code-clear-cache', and every time with `mdview-code-debug'; the
+broken mode's scratch buffer is discarded either way."
   (let ((mdview-code-lang-modes '(("broken" . mdview-code-test-broken-mode)))
+        (mdview-code--reported (make-hash-table :test #'equal))
         (code "some code")
         (messages nil))
     (mdview-code-test-plain-env
@@ -498,15 +500,19 @@ scratch buffer is discarded either way."
                  (lambda (fmt &rest args)
                    (when fmt (push (apply #'format fmt args) messages))
                    nil)))
-        (should (mdview-code-test-plain-p (mdview-code-fontify code "broken")
-                                          code))
-        (should (null messages))
-        (let ((mdview-code-debug t))
+        (dotimes (_ 3)
           (should (mdview-code-test-plain-p (mdview-code-fontify code "broken")
                                             code)))
-        (should (= (length messages) 1))
-        (should (string-prefix-p "mdview-code: highlighting failed"
-                                 (car messages))))
+        (should (equal messages
+                       '("mdview-code: highlighting with mdview-code-test-broken-mode failed, shown as plain text: This mode is broken on purpose")))
+        (mdview-code-clear-cache)
+        (mdview-code-fontify code "broken")
+        (should (= (length messages) 2))
+        (let ((mdview-code-debug t))
+          (dotimes (_ 2)
+            (should (mdview-code-test-plain-p (mdview-code-fontify code "broken")
+                                              code))))
+        (should (= (length messages) 4)))
       (should-not (get-buffer " *mdview-code:mdview-code-test-broken-mode*")))))
 
 (ert-deftest mdview-code-fontify-mutating-mode-is-plain ()

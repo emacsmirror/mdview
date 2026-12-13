@@ -3,6 +3,15 @@
 Notable changes to mdview.  This file starts with the review of the view
 keys (issue #1).  Earlier history is in `git log`.
 
+## Unreleased
+
+### Changed
+
+- A code block whose major mode fails is still shown as plain text, but
+  the failure is now reported in the echo area, once per mode
+  (`mdview-code-debug` reports every failure).  Unexpected errors in
+  image creation and tree-sitter probing are no longer ignored.
+
 ## 0.1.2 - 2026-12-12
 
 ### Changed

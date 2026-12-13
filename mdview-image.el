@@ -498,8 +498,7 @@ FIT is as in `mdview-image--create'."
   (let ((type (image-type-from-data data)))
     (and type
          (image-type-available-p type)
-         (ignore-errors
-           (mdview-image--create data type t fit)))))
+         (mdview-image--create data type t fit))))
 
 (defun mdview-image--columns (image &optional char-width)
   "Return the number of text columns IMAGE occupies on the selected frame.
@@ -567,7 +566,7 @@ leaves the buffer unchanged."
 URL is the image's URL in the document and ALT its alt text; FIT is the
 `mdview-image--fit' to display it with."
   (mdview-image--try-insert
-   (ignore-errors (mdview-image--create file type nil fit))
+   (mdview-image--create file type nil fit)
    url alt (mdview-image--fit-char-width fit)))
 
 (defun mdview-image--insert-remote (url alt fit)
@@ -861,7 +860,8 @@ is forgotten in any case and its jobs conclude without an image."
           (set-process-sentinel process #'ignore)
           (delete-process process)))
       (let ((kill-buffer-query-functions nil))
-        (ignore-errors (kill-buffer buffer)))))
+        (with-demoted-errors "mdview-image: %S"
+          (kill-buffer buffer)))))
   (mdview-image--finish url nil))
 
 (defun mdview-image--on-timeout (url)
