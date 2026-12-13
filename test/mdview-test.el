@@ -860,6 +860,8 @@ rendered as the indentation guide glyph of code blocks."
     (with-current-buffer buffer
       (mdview-mode 1)
       (mdview-test--rewrite file "Changed on disk\n")
+      ;; Emacs 31 checks the file only in a buffer where the mode is on.
+      (auto-revert-mode 1)
       (let ((auto-revert-verbose nil))
         (auto-revert-handler))
       (should mdview--rendered)
@@ -872,6 +874,8 @@ rendered as the indentation guide glyph of code blocks."
       (mdview-mode 1)
       (mdview-mode -1)
       (mdview-test--rewrite file "Changed on disk\n")
+      ;; Emacs 31 checks the file only in a buffer where the mode is on.
+      (auto-revert-mode 1)
       (let ((auto-revert-verbose nil))
         (auto-revert-handler))
       (should (equal (buffer-string) "Changed on disk\n"))
