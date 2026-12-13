@@ -1176,7 +1176,8 @@ child overrides the child's values."
 (defun mdview-render--html-shr-p ()
   "Return non-nil when HTML blocks should be rendered with `shr'."
   (and (eq mdview-html-renderer 'shr)
-       (fboundp 'libxml-parse-html-region)))
+       (fboundp 'libxml-available-p)
+       (libxml-available-p)))
 
 (defun mdview-render--html-at-p (html pos literal)
   "Return non-nil when the text of HTML at POS is LITERAL, ignoring case."
