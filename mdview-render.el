@@ -2,7 +2,7 @@
 
 ;; Copyright (C) 2026  Vadim Zaliva
 
-;; Author: Vadim Zaliva
+;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
 ;; SPDX-License-Identifier: MIT
 ;; Keywords: text, docs
@@ -46,8 +46,6 @@
 (require 'mdview-image)
 (require 'mdview-table)
 
-(declare-function libxml-parse-html-region "xml.c"
-                  (start end &optional base-url discard-comments))
 (declare-function shr-insert-document "shr" (dom))
 (defvar shr-width)
 (defvar shr-use-fonts)

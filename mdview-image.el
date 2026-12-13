@@ -2,7 +2,7 @@
 
 ;; Copyright (C) 2026  Vadim Zaliva
 
-;; Author: Vadim Zaliva
+;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
 ;; SPDX-License-Identifier: MIT
 ;; Keywords: text, docs
@@ -54,7 +54,6 @@
 
 (defvar url-http-response-status)       ; url-http.el, local to responses
 (defvar mdview-mode)                    ; mdview.el, on in rendered buffers
-(defvar global-text-scale-adjust--default-height) ; face-remap.el
 
 ;;;; Options
 
@@ -94,7 +93,7 @@ limit further."
   "How displayed images are scaled.
 `text' means that images follow the size of the text: an image is shown
 at its natural size when the buffer's text has its base size (see
-`mdview-image-base-height') and grows or shrinks with the text, whether
+function `mdview-image-base-height') and grows or shrinks with the text, whether
 the frame's font is changed (`set-frame-font', `global-text-scale-adjust',
 zoom-frm's commands) or the buffer is scaled with `text-scale-mode'.  A
 number is a fixed factor; 1.0 shows images at their natural size.  nil
@@ -215,7 +214,7 @@ entries, so that it never grows without bound.")
   "Number of entries at which `mdview-image--size-cache' is emptied.")
 
 (defvar mdview-image--base-height-seen nil
-  "Height of the default face first seen by `mdview-image-base-height'.
+  "Height of the default face first seen by function `mdview-image-base-height'.
 In 1/10 pt; the session's base height when nothing else defines one.")
 
 (defconst mdview-image--unavailable-note " (unavailable)"
@@ -336,7 +335,7 @@ Return nil when FILE is nil, unreadable, a directory or not an image."
        (file-readable-p file)
        (not (file-directory-p file))
        (or (image-supported-file-p file)
-           (ignore-errors (image-type-from-file-header file)))))
+           (ignore-error file-error (image-type-from-file-header file)))))
 
 (defun mdview-image--local-image (url base-dir)
   "Return (FILE . TYPE) for the local image URL when Emacs can display it.
@@ -407,7 +406,7 @@ FRAME may be t for the default of new frames.  Only an absolute height
 
 (defun mdview-image-base-height (&optional frame)
   "Return the height of the text, in 1/10 pt, at which images are not scaled.
-This is `mdview-image-base-height' when set; otherwise the height that
+This is option `mdview-image-base-height' when set; otherwise the height that
 `global-text-scale-adjust' resets to, once it has been used; otherwise
 the height of the `default' face for new frames, when the configuration
 specifies one; otherwise the height of the default face of FRAME
@@ -447,7 +446,7 @@ selected frame otherwise.  Return nil without a graphical display."
 With `mdview-image-scale' set to `text' the factor follows the size of
 the text in the current buffer: the height of its `default' face -- the
 frame's font, enlarged or shrunk by `text-scale-mode' -- divided by the
-base height of `mdview-image-base-height', rounded to three decimals,
+base height of function `mdview-image-base-height', rounded to three decimals,
 and 1.0 without a graphical display.  The text is measured in WINDOW
 when it shows the buffer and on the selected frame otherwise.  A number
 in `mdview-image-scale' is returned as is, and nil means that Emacs's
@@ -860,7 +859,7 @@ is forgotten in any case and its jobs conclude without an image."
       (let (process)
         (while (setq process (get-buffer-process buffer))
           (set-process-sentinel process #'ignore)
-          (ignore-errors (delete-process process))))
+          (delete-process process)))
       (let ((kill-buffer-query-functions nil))
         (ignore-errors (kill-buffer buffer)))))
   (mdview-image--finish url nil))

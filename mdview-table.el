@@ -2,7 +2,7 @@
 
 ;; Copyright (C) 2026  Vadim Zaliva
 
-;; Author: Vadim Zaliva
+;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
 ;; SPDX-License-Identifier: MIT
 ;; Keywords: text, docs

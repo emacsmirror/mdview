@@ -2,7 +2,7 @@
 
 ;; Copyright (C) 2026  Vadim Zaliva
 
-;; Author: Vadim Zaliva
+;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
 ;; SPDX-License-Identifier: MIT
 ;; Keywords: text, docs, faces
@@ -612,14 +612,12 @@ on a light one, like Textual's $boost layered LEVEL times.  Return a
 (defun mdview-faces-default-background ()
   "Return the `default' face background as an (R G B) list, or nil.
 Nil means the colour is unavailable (batch mode, monochrome terminal)."
-  (ignore-errors
-    (mdview-faces-color-rgb (face-background 'default nil t))))
+  (mdview-faces-color-rgb (face-background 'default nil t)))
 
 (defun mdview-faces-default-foreground ()
   "Return the `default' face foreground as an (R G B) list, or nil.
 Nil means the colour is unavailable (batch mode, monochrome terminal)."
-  (ignore-errors
-    (mdview-faces-color-rgb (face-foreground 'default nil t))))
+  (mdview-faces-color-rgb (face-foreground 'default nil t)))
 
 (defvar-local mdview-faces--remap-cookies nil
   "Cookies returned by `face-remap-add-relative' in this buffer.")

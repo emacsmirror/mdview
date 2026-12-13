@@ -3,6 +3,14 @@
 Notable changes to mdview.  This file starts with the review of the view
 keys (issue #1).  Earlier history is in `git log`.
 
+## 0.1.2 - 2026-12-12
+
+### Changed
+
+- Cleanups from the MELPA review: no warning about an obsolete variable
+  on Emacs 31.1, and errors while restoring a source buffer are now
+  reported in *Messages* instead of being silently ignored.
+
 ## 0.1.1 - 2026-12-07
 
 ### Changed

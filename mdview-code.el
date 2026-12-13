@@ -2,7 +2,7 @@
 
 ;; Copyright (C) 2026  Vadim Zaliva
 
-;; Author: Vadim Zaliva
+;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
 ;; SPDX-License-Identifier: MIT
 ;; Keywords: text, docs, faces
@@ -45,7 +45,6 @@
 (require 'subr-x)
 (require 'mdview-faces)
 
-(declare-function treesit-available-p "treesit.c" ())
 (declare-function treesit-ready-p "treesit" (language &optional quiet))
 (declare-function major-mode-remap "files" (mode))
 
@@ -698,7 +697,7 @@ Within the leading spaces and tabs of LINE (tabs expanded to multiples of
 column 0, at the guide width, at twice it and so on, as long as a full
 run fits in the indentation.  Other whitespace and the rest of the line,
 text properties included, are unchanged.  LINE is returned as it is when
-`mdview-code-indent-guides' is nil, when it is not indented and when it
+option `mdview-code-indent-guides' is nil, when it is not indented and when it
 is blank."
   (let ((end (mdview-code--leading-whitespace-end line)))
     (if (or (not mdview-code-indent-guides) (zerop end) (= end (length line)))
@@ -709,7 +708,7 @@ is blank."
 
 (defun mdview-code-indent-guides-lines (lines)
   "Return the list of code LINES with indentation guides drawn.
-Each line is processed with `mdview-code-indent-guides'; in addition a
+Each line is processed with function `mdview-code-indent-guides'; in addition a
 blank line followed by an indented line receives the guides of that next
 non-blank line, so that guides run through the blank lines of an
 indented region as in Rich.  Trailing blank lines stay blank."

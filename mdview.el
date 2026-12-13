@@ -2,9 +2,9 @@
 
 ;; Copyright (C) 2026  Vadim Zaliva
 
-;; Author: Vadim Zaliva
+;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
-;; Version: 0.1.1
+;; Version: 0.1.2
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: text, docs, markdown
 ;; URL: https://github.com/vzaliva/mdview
@@ -57,7 +57,7 @@
 (require 'mdview-table)
 (require 'mdview-render)
 
-(defconst mdview-version "0.1.1"
+(defconst mdview-version "0.1.2"
   "Version of the mdview package.")
 
 ;;;; Options
@@ -953,7 +953,7 @@ screen row (see `mdview--apply-capture')."
       (error
        ;; Never leave the rendering in place half set up: put the source
        ;; back before reporting the error.
-       (ignore-errors
+       (with-demoted-errors "mdview: clean-up failed: %S"
          ;; Whatever was set so far counts as the rendering's value, so
          ;; that leaving restores all of it.
          (mdview--note-view-settings)
@@ -1093,7 +1093,8 @@ the like record positions in the source, not in the rendering."
   (dolist (buffer (buffer-list))
     (when (mdview--view-p buffer)
       (with-current-buffer buffer
-        (ignore-errors (mdview--leave t))))))
+        (with-demoted-errors "mdview: could not restore: %S"
+          (mdview--leave t))))))
 
 (defun mdview--on-clone ()
   "Drop the mdview state that `clone-indirect-buffer' copied into a clone.
@@ -2039,7 +2040,8 @@ Called from `find-file-hook' (via `mdview--find-file-hook') when
 derive from one of `mdview-markdown-modes', indirect buffers and
 buffers being reverted (a revert renders again by itself) are left
 alone; a failure is reported and leaves the source shown."
-  (when (and (not revert-buffer-in-progress-p)
+  (when (and (not (bound-and-true-p revert-buffer-in-progress))   ; 31.1
+             (not (bound-and-true-p revert-buffer-in-progress-p)) ; before
              (not mdview--rendered)
              (not mdview--owner)
              (not (buffer-base-buffer))
