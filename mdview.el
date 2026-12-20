@@ -4,7 +4,7 @@
 
 ;; Author: Vadim Zaliva <@vzaliva>
 ;; Assisted-by: Claude:claude-opus-5-5
-;; Version: 0.1.2
+;; Version: 0.1.3
 ;; Package-Requires: ((emacs "29.1"))
 ;; Keywords: text, docs, markdown
 ;; URL: https://github.com/vzaliva/mdview
@@ -57,7 +57,7 @@
 (require 'mdview-table)
 (require 'mdview-render)
 
-(defconst mdview-version "0.1.2"
+(defconst mdview-version "0.1.3"
   "Version of the mdview package.")
 
 ;;;; Options

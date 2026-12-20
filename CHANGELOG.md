@@ -3,10 +3,13 @@
 Notable changes to mdview.  This file starts with the review of the view
 keys (issue #1).  Earlier history is in `git log`.
 
-## Unreleased
+## 0.1.3 - 2026-12-20
+
+First release since mdview was accepted into MELPA.
 
 ### Changed
 
+- HTML blocks are rendered with `shr` only when libxml is usable.
 - A code block whose major mode fails is still shown as plain text, but
   the failure is now reported in the echo area, once per mode
   (`mdview-code-debug` reports every failure).  Unexpected errors in
