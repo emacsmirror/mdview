@@ -99,16 +99,23 @@ specification, and `AGENTS.md` for contributor conventions.
 
 ## Installation
 
-The package is not (yet) on MELPA.  With Emacs 29+ you can install it from
-git:
+mdview is on [MELPA](https://melpa.org/#/mdview) (the latest commit) and
+[MELPA Stable](https://stable.melpa.org/#/mdview) (tagged releases).  With
+either archive in `package-archives`, install it with
+`M-x package-install RET mdview RET`, or let `use-package` do it:
 
 ```elisp
-(unless (package-installed-p 'mdview)
-  (package-vc-install '(mdview :url "https://github.com/vzaliva/mdview")))
-
 (use-package mdview
+  :ensure t
   :commands (mdview mdview-file mdview-toggle mdview-mode)
   :bind (:map markdown-mode-map ("C-c C-v" . mdview-toggle)))
+```
+
+To install from git instead (Emacs 29+), evaluate this once and leave
+`:ensure t` out of the form above:
+
+```elisp
+(package-vc-install '(mdview :url "https://github.com/vzaliva/mdview"))
 ```
 
 To open Markdown files rendered, add (it works before mdview is loaded):
@@ -120,7 +127,7 @@ To open Markdown files rendered, add (it works before mdview is loaded):
 The repository used to be called `emacs-md-render`.  If you installed it
 then by giving `package-vc-install` only the URL, your copy is a package
 named `emacs-md-render`: remove it (`M-x package-delete`) before
-installing with the snippet above, otherwise both copies get activated.
+installing mdview again, otherwise both copies get activated.
 
 If you use [md-mode](https://github.com/yibie/md-mode), which already binds
 `C-c C-v` to its own in-place renderer, rebind it to `mdview-toggle`:
